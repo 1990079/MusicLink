@@ -1,13 +1,33 @@
 # MusicLink（音律连线）
 
+在 **Minecraft Java 版 26.3（Fabric）** 里直接控制电脑上的音乐软件：看当前播放的歌、暂停/切歌、拖进度条、调音量，不用切出游戏。
+
+**半透明面板 · 实时卡拉 OK 歌词 HUD · 专辑封面 · 多播放器切换 · 全部按键可自定义**
+
+[![Release](https://img.shields.io/github/v/release/1990079/MusicLink?style=flat-square&label=release)](https://github.com/1990079/MusicLink/releases/latest)
+[![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.3-3fb950?style=flat-square)](https://www.minecraft.net/)
+[![Fabric Loader](https://img.shields.io/badge/Fabric%20Loader-0.20.1%2B-dbb69c?style=flat-square)](https://fabricmc.net/)
+[![Fabric API](https://img.shields.io/badge/Fabric%20API-0.165.0%2B-3fb950?style=flat-square)](https://modrinth.com/mod/fabric-api)
+[![License](https://img.shields.io/github/license/1990079/MusicLink?style=flat-square&label=license)](LICENSE)
+
 > 从 MelodyLink 更名而来：模组 ID、命令（`/musiclink`）、配置文件和按键分类现在都是 MusicLink。
 > 旧版的 `config/melodylink.json` 会在首次启动时自动读入并另存为 `config/musiclink.json`。
-
-在 **Minecraft Java 版 26.3（Fabric）** 里直接控制电脑上的音乐软件：看当前播放的歌、暂停/切歌、拖进度条、调音量，不用切出游戏。
 
 底层走的是 Windows 的 **SMTC（Global System Media Transport Controls/SMTC）**，也就是按键盘媒体键时系统弹出的那个控制条。**凡是能被 Windows 媒体控制识别的播放器都能用**，不需要为每个软件单独写适配：QQ音乐、网易云音乐、酷狗音乐、酷我音乐、汽水音乐、Spotify、Apple Music、Windows Media Player、foobar2000、VLC、PotPlayer、MusicBee、AIMP、Winamp，以及 Edge / Chrome / Firefox 等浏览器里的网页播放器。**同时开着多个播放器也没问题**：模组会自动列出全部会话，默认跟随正在播放的那个，也可以固定控制其中一个（见[多个播放器](#多个播放器)）。
 
 ![游戏内音乐面板](docs/panel.png)
+
+## 目录
+
+- [环境要求](#环境要求)
+- [下载与安装](#下载与安装)
+- [功能](#功能)
+- [使用](#使用)
+- [工作原理](#工作原理)
+- [从源码构建](#从源码构建)
+- [常见问题](#常见问题)
+- [已知限制](#已知限制)
+- [许可](#许可)
 
 ## 环境要求
 
@@ -19,11 +39,12 @@
 | Java | 25 |
 | 操作系统 | Windows 10 / 11（SMTC 只在 Windows 上存在） |
 
-## 安装
+## 下载与安装
 
-1. 用 [Fabric 安装器](https://fabricmc.net/use/installer/) 给 26.3 装好 Fabric Loader（0.20.1+）。
-2. 把 `musiclink-1.0.0+26.3.jar` 和 `fabric-api-0.165.0+26.3.jar` 一起放进 `.minecraft/mods/`。
-3. 启动游戏，进存档后按 `M`。
+1. 打开 [Releases](https://github.com/1990079/MusicLink/releases/latest)，下载最新的 `musiclink-1.0.0+26.3.jar`。这是**纯客户端**模组，服务器不需要安装，也不要求服务器装任何东西。
+2. 用 [Fabric 安装器](https://fabricmc.net/use/installer/) 给 26.3 装好 Fabric Loader（0.20.1+），并安装 [Fabric API](https://modrinth.com/mod/fabric-api)（0.165.0+26.3 或更高）。
+3. 把 `musiclink-1.0.0+26.3.jar` 和 `fabric-api-<版本>.jar` 一起放进 `.minecraft/mods/`。
+4. 启动游戏，进存档后按 `M` 打开面板，按 `H` 开关 HUD。
 
 第一次使用会在 `config/` 下生成：
 
