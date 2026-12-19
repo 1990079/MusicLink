@@ -1,0 +1,16 @@
+# Gradle / Loom
+.gradle/
+build/
+logs/
+
+# Dev client run directory
+run/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store

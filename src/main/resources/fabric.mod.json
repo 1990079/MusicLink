@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "musiclink",
+	"version": "${version}",
+	"name": "MusicLink",
+	"description": "Control the music app on your PC from inside Minecraft: a now-playing panel, transport buttons, a HUD widget and /musiclink commands. Works with Spotify, QQ Music, NetEase Cloud Music, browsers and anything else that shows up in the Windows media controls.",
+	"authors": [
+		"MusicLink"
+	],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/musiclink/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.musiclink.MusicLinkClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"fabric-api": "*",
+		"minecraft": "~26.3",
+		"java": ">=25"
+	}
+}

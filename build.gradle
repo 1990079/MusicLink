@@ -1,0 +1,143 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// Loom already adds the Minecraft / Fabric / Maven Central repositories.
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// `gradlew runClient -PautoOpenPanel` opens the music panel automatically once the game is in,
+// which is how the screenshots in the README were taken. `-PquickWorld=<save name>` jumps straight
+// into an existing singleplayer world, `-PhudPreview` draws the HUD on the title screen.
+loom {
+	runs {
+		client {
+			if (project.hasProperty('autoOpenPanel')) {
+				vmArg '-Dmusiclink.openPanel=true'
+			}
+			if (project.hasProperty('hudPreview')) {
+				vmArg '-Dmusiclink.hudPreview=true'
+			}
+			if (project.hasProperty('quickWorld')) {
+				programArgs '--quickPlaySingleplayer', project.property('quickWorld').toString()
+			}
+		}
+	}
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+	it.options.compilerArgs << '-Xlint:deprecation' << '-Xlint:unchecked'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	manifest {
+		attributes(
+			'Implementation-Title': 'MusicLink',
+			'Implementation-Version': project.version
+		)
+	}
+}
+
+// Headless check of the Windows media layer (SMTC bridge + media keys), no game required.
+tasks.register('mediaTest', JavaExec) {
+	group = 'verification'
+	description = 'Runs the headless MusicLink media-backend self test'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.MediaSmokeTest'
+	systemProperty 'musiclink.test.seconds', project.findProperty('seconds') ?: '12'
+	jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
+// Headless check of the lyric lookup + karaoke timing, no game required.
+tasks.register('lyricsTest', JavaExec) {
+	group = 'verification'
+	description = 'Fetches lyrics for the current track and prints the karaoke timing'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.LyricsSmokeTest'
+	jvmArgs '--enable-native-access=ALL-UNNAMED'
+	if (project.hasProperty('song')) {
+		args project.property('song').toString().split('\\|') as List
+	}
+}
+
+// Headless check of the album-cover fallback (public search endpoints), no game required.
+tasks.register('coverTest', JavaExec) {
+	group = 'verification'
+	description = 'Resolves album art for the current track and reports the returned image'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.CoverSmokeTest'
+	jvmArgs '--enable-native-access=ALL-UNNAMED'
+	if (project.hasProperty('song')) {
+		args project.property('song').toString().split('\\|') as List
+	}
+}
+
+// Headless check of the volume path: the bridge must move the endpoint by exactly one percent.
+tasks.register('volumeTest', JavaExec) {
+	group = 'verification'
+	description = 'Raises and lowers the master volume by one percent through the bridge'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.VolumeSmokeTest'
+	jvmArgs '--enable-native-access=ALL-UNNAMED'
+	if (project.hasProperty('keep')) {
+		systemProperty 'volumetest.keep', '1'
+	}
+}
+
+// Headless check of the multi-player layer: friendly names, matching and session selection.
+tasks.register('sourceTest', JavaExec) {
+	group = 'verification'
+	description = 'Checks player names, source matching and session selection'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.SourceSmokeTest'
+}
+
+// Live multi-player check: needs two apps that publish Windows media sessions.
+tasks.register('multiPlayerTest', JavaExec) {
+	group = 'verification'
+	description = 'Drives two real media sessions through the bridge'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.MultiPlayerLiveTest'
+	jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
+// Headless check of the HUD placement geometry (anti-occlusion + window clamping).
+tasks.register('layoutTest', JavaExec) {
+	group = 'verification'
+	description = 'Checks the HUD corner selection and clamping'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.musiclink.LayoutSmokeTest'
+}
+
+tasks.withType(Test).configureEach {
+	failOnNoDiscoveredTests = false
+}
